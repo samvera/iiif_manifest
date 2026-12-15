@@ -24,7 +24,7 @@ module IIIFManifest
 
         def behavior=(behavior)
           return unless behavior.present?
-          inner_hash['behavior'] = behavior
+          inner_hash['behavior'] = Array(behavior)
         end
 
         def viewing_direction=(viewing_direction)

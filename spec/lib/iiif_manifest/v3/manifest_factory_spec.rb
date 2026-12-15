@@ -167,7 +167,7 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(result['structures'].length).to eq 1
         structure = result['structures'].first
         expect(structure['label']).to eq('none' => ['Table of Contents'])
-        expect(structure['behavior']).to eq 'top'
+        expect(structure['behavior']).to eq ['top']
         expect(structure['items'].length).to eq 1
         sub_range = structure['items'][0]
         expect(sub_range['type']).to eq 'Range'
@@ -462,7 +462,7 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(result['sequences']).to eq nil
       end
       it 'has a multi-part viewing hint' do
-        expect(json_result['behavior']).to eq 'multi-part'
+        expect(json_result['behavior']).to eq ['multi-part']
       end
       it 'builds child manifests' do
         expect(result['manifests']).to be_nil
