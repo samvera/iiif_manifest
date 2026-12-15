@@ -24,8 +24,9 @@ module IIIFManifest
     end
 
     def apply(collection)
-      collection['manifests'] ||= []
-      collection['manifests'] << to_h
+      key = to_h.is_a?(IIIFManifest::Collection) ? 'collections' : 'manifests'
+      collection[key] ||= []
+      collection[key] << to_h
       collection
     end
 

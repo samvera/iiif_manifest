@@ -29,6 +29,14 @@ module IIIFManifest
           )
         end
 
+        def child_collection_builder
+          IIIFManifest::ManifestServiceLocator::InjectedFactory.new(
+            ManifestBuilder,
+            builders: record_property_builder,
+            top_record_factory: iiif_collection_factory
+          )
+        end
+
         def iiif_collection_factory
           IIIFManifest::V3::ManifestBuilder::IIIFManifest::Collection
         end

@@ -482,6 +482,19 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
       it 'returns a IIIF Collection even with no members' do
         expect(result['type']).to eq 'Collection'
       end
+
+      context 'with a child collection' do
+        let(:child_collection_presenter) { presenter_class.new('test3') }
+
+        before do
+          allow(child_collection_presenter).to receive(:collection?).and_return(true)
+          allow(book_presenter).to receive(:work_presenters).and_return([child_collection_presenter])
+        end
+
+        it 'lists the child as a collection' do
+          expect(result['items'].first['type']).to eq 'Collection'
+        end
+      end
     end
 
     context 'when there are child works AND files' do
