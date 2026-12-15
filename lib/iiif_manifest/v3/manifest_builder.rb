@@ -46,7 +46,7 @@ module IIIFManifest
 
       def apply(collection)
         collection['items'] ||= []
-        collection['items'] << to_h
+        collection['items'] << to_h.inner_hash.except('items')
         collection
       end
 

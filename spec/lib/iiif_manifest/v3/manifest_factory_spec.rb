@@ -471,6 +471,7 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(first_child['id']).to eq 'http://test.host/books/test2/manifest'
         expect(first_child['type']).to eq 'Manifest'
         expect(first_child['label']).to eq('none' => ['Inner book'])
+        expect(first_child).not_to have_key('items')
       end
     end
 
@@ -493,6 +494,7 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
 
         it 'lists the child as a collection' do
           expect(result['items'].first['type']).to eq 'Collection'
+          expect(result['items'].first).not_to have_key('items')
         end
       end
     end
