@@ -23,6 +23,7 @@ module IIIFManifest
     private
 
     def collection?(work)
+      return true if work.try(:collection?)
       !work.work_presenters.empty? && work.file_set_presenters.empty? && !sammelband?(work)
     end
 

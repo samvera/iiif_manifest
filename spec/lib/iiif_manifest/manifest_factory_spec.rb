@@ -263,6 +263,16 @@ RSpec.describe IIIFManifest::ManifestFactory do
       end
     end
 
+    context 'when the presenter is a collection' do
+      before do
+        allow(book_presenter).to receive(:collection?).and_return(true)
+      end
+
+      it 'returns a IIIF Collection even with no members' do
+        expect(result['@type']).to eq 'sc:Collection'
+      end
+    end
+
     context 'when there are child works AND files' do
       let(:child_work_presenter) { presenter_class.new('test-99') }
       let(:file_presenter) { DisplayImagePresenter.new }
