@@ -15,19 +15,16 @@ module IIIFManifest
     end
 
     def new(work)
-      if !work.work_presenters.empty?
-        if sammelband?(work) || !work.file_set_presenters.empty?
-          sammelband_manifest_builder.new(work)
-        elsif work.file_set_presenters.empty?
-          work = IIIFCollection.new(work)
-          collection_manifest_builder.new(work)
-        end
-      else
-        manifest_builder.new(work)
-      end
+      return collection_manifest_builder.new(IIIFCollection.new(work)) if collection?(work)
+      return manifest_builder.new(work) if work.work_presenters.empty?
+      sammelband_manifest_builder.new(work)
     end
 
     private
+
+    def collection?(work)
+      !work.work_presenters.empty? && work.file_set_presenters.empty? && !sammelband?(work)
+    end
 
     def sammelband?(work)
       work.respond_to?(:sammelband?) && work.sammelband?
