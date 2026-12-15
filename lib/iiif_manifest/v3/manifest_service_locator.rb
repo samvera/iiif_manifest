@@ -1,5 +1,6 @@
 module IIIFManifest
   module V3
+    # rubocop:disable Metrics/ClassLength
     class ManifestServiceLocator < IIIFManifest::ManifestServiceLocator
       class << self
         # Builders which receive a work as an argument to .new and return objects
@@ -17,6 +18,22 @@ module IIIFManifest
             record_property_builder,
             child_manifest_builder_factory,
             composite_builder: composite_builder
+          )
+        end
+
+        def child_manifest_builder
+          IIIFManifest::ManifestServiceLocator::InjectedFactory.new(
+            ManifestBuilder,
+            builders: record_property_builder,
+            top_record_factory: iiif_manifest_factory
+          )
+        end
+
+        def child_collection_builder
+          IIIFManifest::ManifestServiceLocator::InjectedFactory.new(
+            ManifestBuilder,
+            builders: record_property_builder,
+            top_record_factory: iiif_collection_factory
           )
         end
 
@@ -181,5 +198,6 @@ module IIIFManifest
         end
       end
     end
+    # rubocop:enable Metrics/ClassLength
   end
 end

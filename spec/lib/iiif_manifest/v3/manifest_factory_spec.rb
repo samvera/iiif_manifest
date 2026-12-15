@@ -465,11 +465,37 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(json_result['behavior']).to eq 'multi-part'
       end
       it 'builds child manifests' do
-        expect(result['manifests'].length).to eq 1
-        first_child = result['manifests'].first
+        expect(result['manifests']).to be_nil
+        expect(result['items'].length).to eq 1
+        first_child = result['items'].first
         expect(first_child['id']).to eq 'http://test.host/books/test2/manifest'
         expect(first_child['type']).to eq 'Manifest'
         expect(first_child['label']).to eq('none' => ['Inner book'])
+        expect(first_child).not_to have_key('items')
+      end
+    end
+
+    context 'when the presenter is a collection' do
+      before do
+        allow(book_presenter).to receive(:collection?).and_return(true)
+      end
+
+      it 'returns a IIIF Collection even with no members' do
+        expect(result['type']).to eq 'Collection'
+      end
+
+      context 'with a child collection' do
+        let(:child_collection_presenter) { presenter_class.new('test3') }
+
+        before do
+          allow(child_collection_presenter).to receive(:collection?).and_return(true)
+          allow(book_presenter).to receive(:work_presenters).and_return([child_collection_presenter])
+        end
+
+        it 'lists the child as a collection' do
+          expect(result['items'].first['type']).to eq 'Collection'
+          expect(result['items'].first).not_to have_key('items')
+        end
       end
     end
 
