@@ -465,8 +465,9 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(json_result['behavior']).to eq 'multi-part'
       end
       it 'builds child manifests' do
-        expect(result['manifests'].length).to eq 1
-        first_child = result['manifests'].first
+        expect(result['manifests']).to be_nil
+        expect(result['items'].length).to eq 1
+        first_child = result['items'].first
         expect(first_child['id']).to eq 'http://test.host/books/test2/manifest'
         expect(first_child['type']).to eq 'Manifest'
         expect(first_child['label']).to eq('none' => ['Inner book'])
