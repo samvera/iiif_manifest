@@ -53,7 +53,7 @@ RSpec.describe IIIFManifest::V3::ManifestBuilder::StructureBuilder do
         subject
         top_range = manifest['structures'].first
         expect(top_range['label']).to eq('none' => ['Table of Contents'])
-        expect(top_range['behavior']).to eq 'top'
+        expect(top_range['behavior']).to eq ['top']
         expect(top_range['items'].length).to eq 2
         expect(top_range['items'][0]['type']).to eq 'Canvas'
         expect(top_range['items'][0]['id']).to eq 'http://test.host/books/book-77/manifest/canvas/Front-Cover'
@@ -100,7 +100,7 @@ RSpec.describe IIIFManifest::V3::ManifestBuilder::StructureBuilder do
         subject
         top_range = manifest['structures'].first
         expect(top_range['label']).to eq('none' => ['Table of Contents'])
-        expect(top_range['behavior']).to eq 'top'
+        expect(top_range['behavior']).to eq ['top']
         expect(top_range['items'].length).to eq 3
         expect(top_range['items'][0]['type']).to eq 'Canvas'
         expect(top_range['items'][0]['id']).to eq 'http://test.host/books/book-77/manifest/canvas/Front-Cover'
@@ -153,7 +153,7 @@ RSpec.describe IIIFManifest::V3::ManifestBuilder::StructureBuilder do
         subject
         top_range = manifest['structures'].first
         expect(top_range['label']).to eq('none' => ['Table of Contents'])
-        expect(top_range['behavior']).to eq 'top'
+        expect(top_range['behavior']).to eq ['top']
         expect(top_range['items'].length).to eq 4
         expect(top_range['items'][0]['type']).to eq 'Canvas'
         expect(top_range['items'][0]['id']).to eq 'http://test.host/books/book-77/manifest/canvas/Front-Cover'

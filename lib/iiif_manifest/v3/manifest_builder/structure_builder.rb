@@ -31,7 +31,7 @@ module IIIFManifest
         def build_range
           range['id'] = path
           range['label'] = ManifestBuilder.language_map(record.label) if record.try(:label).present?
-          range['behavior'] = 'top' if top?
+          range['behavior'] = ['top'] if top?
           range['items'] = file_set_presenters.collect { |fs| { 'type' => 'Canvas', 'id' => build_canvas_id(fs) } }
         end
 
