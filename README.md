@@ -32,6 +32,8 @@ Additionally it **_should_** implement `#manifest_metadata` to provide an array 
 
 Additionally it **_may_** implement `#collection?` to indicate that it is a collection, with `#work_presenters` and no `#file_set_presenters`. It will be built as a IIIF Collection even when it has no members. Any of its `#work_presenters` that answer `#collection?` are listed as child Collections instead of Manifests.
 
+Additionally it **_may_** implement `#collection_item_properties` to add properties it keeps when listed as a child of a collection, as an array of keys in the output manifest's version (e.g. `%w[thumbnail summary]` for Presentation 3.0).  A child always keeps the id, type, and label the spec requires.
+
 Additionally it **_may_** implement `#search_service` to contain the url for a IIIF search api compliant search endpoint and `#autocomplete_service` to contain the url for a IIIF search api compliant autocomplete endpoint. Please note, the autocomplete service is embedded within the search service description so if an autocomplete_service is supplied without a search_service it will be ignored. The IIIF `profile` added to the service descriptions is version 0 as this is the version supported by the current version of Universal Viewer. Only include a search_service within the manifest if your application has implemented a IIIF search service at the endpoint specified in the manifest.
 
 Additionally it **_may_** implement `#service` to contain an array of hashes for services other than `search_service` or `autocomplete_service`.  Each must contain "@id" (V2) or "id" (V3) and "@context" (V2) or "type" (V3) and may contain any other arbitrary properties.
