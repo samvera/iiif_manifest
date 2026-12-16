@@ -36,13 +36,13 @@ module IIIFManifest
   #
   #   # set max edge length for thumbnail images
   #   # the below example will set the max edge to 100px
-  #   IIIFManifest.confg do |config|
+  #   IIIFManifest.config do |config|
   #     config.max_edge_for_thumbnail = 100
   #   end
   #
   #   # disable the thumbnail property on the manifest level
   #   # since it will be shown by default
-  #   IIIFManifest.confg do |config|
+  #   IIIFManifest.config do |config|
   #     config.manifest_thumbnail = false
   #   end
   #

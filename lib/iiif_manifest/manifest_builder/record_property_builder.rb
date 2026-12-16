@@ -18,11 +18,38 @@ module IIIFManifest
         manifest.viewing_direction = viewing_direction if viewing_direction.present?
         manifest.metadata = record.manifest_metadata if valid_metadata?
         manifest.service = services if search_service.present?
+        apply_thumbnail_to(manifest) if ::IIIFManifest.config.manifest_thumbnail
         manifest
       end
       # rubocop:enable Metrics/AbcSize
 
       private
+
+      def apply_thumbnail_to(manifest)
+        thumbnails = record_thumbnails
+        manifest['thumbnail'] = thumbnails if thumbnails.present?
+      end
+
+      def record_thumbnails
+        thumbnails = record.respond_to?(:thumbnail) ? record.thumbnail : []
+        Array.wrap(thumbnails).filter_map { |thumbnail| thumbnail_for(thumbnail) }
+      end
+
+      def thumbnail_for(value)
+        thumbnail = thumbnail_hash(value)
+        thumbnail if thumbnail&.dig(thumbnail_id_key).present?
+      end
+
+      def thumbnail_hash(value)
+        case value
+        when String, URI::Generic then { thumbnail_id_key => value.to_s }
+        when Hash then value.transform_keys(&:to_s)
+        end
+      end
+
+      def thumbnail_id_key
+        '@id'
+      end
 
       def viewing_hint
         (record.respond_to?(:viewing_hint) && record.send(:viewing_hint))

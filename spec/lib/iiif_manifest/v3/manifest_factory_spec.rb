@@ -160,6 +160,25 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
         expect(thumbnail['service'].first).to be_kind_of IIIFManifest::V3::ManifestBuilder::IIIFService
       end
 
+      it 'uses the presenter thumbnail in place of the canvas thumbnail' do
+        allow(book_presenter).to receive(:file_set_presenters).and_return([file_presenter])
+        allow(book_presenter).to receive(:thumbnail).and_return('http://test.host/book-77.jpg')
+        expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/book-77.jpg', 'type' => 'Image' }]
+      end
+
+      it 'falls back to the canvas thumbnail when the presenter has no valid one' do
+        allow(book_presenter).to receive(:file_set_presenters).and_return([file_presenter])
+        allow(book_presenter).to receive(:thumbnail).and_return('')
+        expect(result['thumbnail'].first['id']).to eq 'test.host/images/image-77/full/!200,200/0/default.jpg'
+      end
+
+      it 'leaves off the presenter thumbnail when manifest_thumbnail is false' do
+        allow(::IIIFManifest.config).to receive(:manifest_thumbnail).and_return(false)
+        allow(book_presenter).to receive(:file_set_presenters).and_return([file_presenter])
+        allow(book_presenter).to receive(:thumbnail).and_return('http://test.host/book-77.jpg')
+        expect(result.key?('thumbnail')).to be false
+      end
+
       it 'builds a structure if it can' do
         allow(book_presenter).to receive(:file_set_presenters).and_return([file_presenter])
         allow(book_presenter.ranges[0].ranges[0]).to receive(:file_set_presenters).and_return([file_presenter])
@@ -495,6 +514,56 @@ RSpec.describe IIIFManifest::V3::ManifestFactory do
 
       it 'returns a IIIF Collection even with no members' do
         expect(result['type']).to eq 'Collection'
+      end
+
+      it 'leaves off thumbnail when the presenter has none' do
+        expect(result.key?('thumbnail')).to be false
+      end
+
+      it 'ignores a presenter thumbnail that is not a url' do
+        allow(book_presenter).to receive(:thumbnail).and_return(Object.new)
+        expect(result.key?('thumbnail')).to be false
+      end
+
+      context 'with thumbnails from the presenters' do
+        let(:child_work_presenter) { presenter_class.new('test2') }
+
+        before do
+          allow(book_presenter).to receive(:thumbnail).and_return('http://test.host/book-77.jpg')
+          allow(child_work_presenter).to receive(:thumbnail).and_return('http://test.host/test2.jpg')
+          allow(child_work_presenter).to receive(:collection_item_properties).and_return(%w[thumbnail])
+          allow(book_presenter).to receive(:work_presenters).and_return([child_work_presenter])
+        end
+
+        it 'uses them on the collection and its children' do
+          expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/book-77.jpg', 'type' => 'Image' }]
+          expect(result['items'].first['thumbnail'].first['id']).to eq 'http://test.host/test2.jpg'
+        end
+
+        it 'uses each url when the presenter has several' do
+          urls = ['http://test.host/a.jpg', nil, 'http://test.host/b.jpg']
+          allow(book_presenter).to receive(:thumbnail).and_return(urls)
+          expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/a.jpg', 'type' => 'Image' },
+                                             { 'id' => 'http://test.host/b.jpg', 'type' => 'Image' }]
+        end
+
+        it 'keeps the extra properties of a hash and drops one without an id' do
+          thumbnail = { id: 'http://test.host/a.jpg', format: 'image/jpeg', width: 200, height: 150 }
+          thumbnail_with_no_id = { format: 'image/png' }
+          allow(book_presenter).to receive(:thumbnail).and_return([thumbnail, thumbnail_with_no_id])
+          expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/a.jpg', 'type' => 'Image',
+                                               'format' => 'image/jpeg', 'width' => 200, 'height' => 150 }]
+        end
+
+        it 'takes a URI as a url' do
+          allow(book_presenter).to receive(:thumbnail).and_return(URI('http://test.host/a.jpg'))
+          expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/a.jpg', 'type' => 'Image' }]
+        end
+
+        it 'keeps the type of a hash' do
+          allow(book_presenter).to receive(:thumbnail).and_return(id: 'http://test.host/a.mp4', type: 'Video')
+          expect(result['thumbnail']).to eq [{ 'id' => 'http://test.host/a.mp4', 'type' => 'Video' }]
+        end
       end
 
       context 'with a child collection' do
