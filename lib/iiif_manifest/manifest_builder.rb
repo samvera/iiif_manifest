@@ -14,6 +14,8 @@ require_relative 'manifest_builder/structure_builder'
 
 module IIIFManifest
   class ManifestBuilder
+    REQUIRED_COLLECTION_ITEM_PROPERTIES = %w[@id @type label].freeze
+
     attr_reader :work,
                 :builders,
                 :top_record_factory
@@ -26,7 +28,7 @@ module IIIFManifest
     def apply(collection)
       key = to_h.is_a?(IIIFManifest::Collection) ? 'collections' : 'manifests'
       collection[key] ||= []
-      collection[key] << to_h
+      collection[key] << to_h.inner_hash.slice(*collection_item_properties)
       collection
     end
 
@@ -38,6 +40,11 @@ module IIIFManifest
 
     def manifest
       @manifest ||= manifest_builder_class
+    end
+
+    def collection_item_properties
+      extras = work.respond_to?(:collection_item_properties) ? work.collection_item_properties : []
+      REQUIRED_COLLECTION_ITEM_PROPERTIES | extras
     end
 
     def top_record

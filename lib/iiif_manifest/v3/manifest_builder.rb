@@ -35,6 +35,8 @@ module IIIFManifest
         end
       end
 
+      REQUIRED_COLLECTION_ITEM_PROPERTIES = %w[id type label].freeze
+
       attr_reader :work,
                   :builders,
                   :top_record_factory
@@ -46,7 +48,7 @@ module IIIFManifest
 
       def apply(collection)
         collection['items'] ||= []
-        collection['items'] << to_h.inner_hash.except('items')
+        collection['items'] << to_h.inner_hash.slice(*collection_item_properties)
         collection
       end
 
@@ -55,6 +57,11 @@ module IIIFManifest
       end
 
      private
+
+      def collection_item_properties
+        extras = work.respond_to?(:collection_item_properties) ? work.collection_item_properties : []
+        REQUIRED_COLLECTION_ITEM_PROPERTIES | extras
+      end
 
       def top_record
         top_record_factory.new

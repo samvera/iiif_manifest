@@ -260,6 +260,20 @@ RSpec.describe IIIFManifest::ManifestFactory do
         expect(first_child['@id']).to eq 'http://test.host/books/test2/manifest'
         expect(first_child['@type']).to eq 'sc:Manifest'
         expect(first_child['label']).to eq child_work_presenter.to_s
+        expect(first_child.keys).to contain_exactly('@id', '@type', 'label')
+      end
+      context 'when the child presenter adds collection item properties' do
+        let(:child_work_presenter) do
+          Class.new(presenter_class) do
+            def collection_item_properties
+              %w[description]
+            end
+          end.new('test2')
+        end
+
+        it 'keeps the required properties and adds its own' do
+          expect(result['manifests'].first.keys).to contain_exactly('@id', '@type', 'label', 'description')
+        end
       end
     end
 
