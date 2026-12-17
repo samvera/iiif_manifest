@@ -277,6 +277,22 @@ RSpec.describe IIIFManifest::ManifestFactory do
       end
     end
 
+    context 'when the presenter has a thumbnail' do
+      before do
+        allow(book_presenter).to receive(:thumbnail).and_return('http://test.host/book-77.jpg')
+      end
+
+      it 'uses it on the manifest' do
+        expect(result['@type']).to eq 'sc:Manifest'
+        expect(result['thumbnail']).to eq [{ '@id' => 'http://test.host/book-77.jpg' }]
+      end
+
+      it 'leaves it off when manifest_thumbnail is false' do
+        allow(::IIIFManifest.config).to receive(:manifest_thumbnail).and_return(false)
+        expect(result.key?('thumbnail')).to be false
+      end
+    end
+
     context 'when the presenter is a collection' do
       before do
         allow(book_presenter).to receive(:collection?).and_return(true)
@@ -284,6 +300,46 @@ RSpec.describe IIIFManifest::ManifestFactory do
 
       it 'returns a IIIF Collection even with no members' do
         expect(result['@type']).to eq 'sc:Collection'
+      end
+
+      it 'leaves off thumbnail when the presenter has none' do
+        expect(result.key?('thumbnail')).to be false
+      end
+
+      it 'ignores a presenter thumbnail that is not a url' do
+        allow(book_presenter).to receive(:thumbnail).and_return(Object.new)
+        expect(result.key?('thumbnail')).to be false
+      end
+
+      context 'with thumbnails from the presenters' do
+        let(:child_work_presenter) { presenter_class.new('test2') }
+
+        before do
+          allow(book_presenter).to receive(:thumbnail).and_return('http://test.host/book-77.jpg')
+          allow(child_work_presenter).to receive(:thumbnail).and_return('http://test.host/test2.jpg')
+          allow(child_work_presenter).to receive(:collection_item_properties).and_return(%w[thumbnail])
+          allow(book_presenter).to receive(:work_presenters).and_return([child_work_presenter])
+        end
+
+        it 'uses them on the collection and its children' do
+          expect(result['thumbnail']).to eq [{ '@id' => 'http://test.host/book-77.jpg' }]
+          expect(result['manifests'].first['thumbnail']).to eq [{ '@id' => 'http://test.host/test2.jpg' }]
+        end
+
+        it 'uses each url when the presenter has several' do
+          urls = ['http://test.host/a.jpg', nil, 'http://test.host/b.jpg']
+          allow(book_presenter).to receive(:thumbnail).and_return(urls)
+          expect(result['thumbnail']).to eq [{ '@id' => 'http://test.host/a.jpg' },
+                                             { '@id' => 'http://test.host/b.jpg' }]
+        end
+
+        it 'keeps the extra properties of a hash and drops one without an id' do
+          thumbnail = { '@id': 'http://test.host/a.jpg', format: 'image/jpeg', width: 200, height: 150 }
+          thumbnail_with_no_id = { format: 'image/png' }
+          allow(book_presenter).to receive(:thumbnail).and_return([thumbnail, thumbnail_with_no_id])
+          expect(result['thumbnail']).to eq [{ '@id' => 'http://test.host/a.jpg', 'format' => 'image/jpeg',
+                                               'width' => 200, 'height' => 150 }]
+        end
       end
 
       context 'with a child collection' do

@@ -20,7 +20,7 @@ module IIIFManifest
           # Build the items array
           canvas_builder.apply(manifest.items)
           apply_auth2_context(manifest) if auth2?(record)
-          apply_thumbnail_to(manifest) unless manifest_thumbnail?
+          apply_thumbnail_to(manifest) if ::IIIFManifest.config.manifest_thumbnail
           manifest
         end
 
@@ -110,15 +110,16 @@ module IIIFManifest
         end
 
         def apply_thumbnail_to(manifest)
-          if manifest.is_a? IIIFManifest::Collection
-            manifest.thumbnail = manifest.items.collect(&:thumbnail).compact
-          elsif manifest.items.first&.thumbnail.present?
-            manifest.thumbnail = manifest.items.first&.thumbnail
-          end
+          thumbnail = record_thumbnails.presence || manifest.items.first&.thumbnail
+          manifest.thumbnail = thumbnail if thumbnail.present?
         end
 
-        def manifest_thumbnail?
-          ::IIIFManifest.config.manifest_thumbnail == false
+        def thumbnail_id_key
+          'id'
+        end
+
+        def thumbnail_for(value)
+          super&.tap { |thumbnail| thumbnail['type'] ||= 'Image' }
         end
 
         def auth2?(record)

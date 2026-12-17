@@ -34,6 +34,8 @@ Additionally it **_may_** implement `#collection?` to indicate that it is a coll
 
 Additionally it **_may_** implement `#collection_item_properties` to add properties it keeps when listed as a child of a collection, as an array of keys in the output manifest's version (e.g. `%w[thumbnail summary]` for Presentation 3.0).  A child always keeps the id, type, and label the spec requires.
 
+Additionally it **_may_** implement `#thumbnail` to return the url of an image to use as the `thumbnail`, so collections can have one. It may instead return a hash to add properties such as `format`, `width`, and `height`, which must include `@id` (V2) or `id` (V3), or an array of either (e.g. from its members). For Presentation 3.0, it is used in place of the thumbnail taken from the canvases. As a child of a collection, it is kept by adding `thumbnail` to `#collection_item_properties`.
+
 Additionally it **_may_** implement `#search_service` to contain the url for a IIIF search api compliant search endpoint and `#autocomplete_service` to contain the url for a IIIF search api compliant autocomplete endpoint. Please note, the autocomplete service is embedded within the search service description so if an autocomplete_service is supplied without a search_service it will be ignored. The IIIF `profile` added to the service descriptions is version 0 as this is the version supported by the current version of Universal Viewer. Only include a search_service within the manifest if your application has implemented a IIIF search service at the endpoint specified in the manifest.
 
 Additionally it **_may_** implement `#service` to contain an array of hashes for services other than `search_service` or `autocomplete_service`.  Each must contain "@id" (V2) or "id" (V3) and "@context" (V2) or "type" (V3) and may contain any other arbitrary properties.
@@ -240,15 +242,15 @@ In the above example of a V3 manifest (since it is a `summary` instead of `descr
 
 ```ruby
   # Example: use this configuration to set the max edge length of thumbnails, default is 200
-   IIIFManifest.confg do |config|
+   IIIFManifest.config do |config|
      config.max_edge_for_thumbnail = 100
    end
 ```
 Thumbnails have been added for version 3 manifests because [Universal Viewer](https://github.com/UniversalViewer/universalviewer/issues/102) currently require them to be explicitly set otherwise they would not show up.  The above example is used to configure what the default size for the thumbnails would be.
 
 ```ruby
-# Example: use this configuration to disable thumbnails to show up by default on the manifest level (version 3 only)
-  IIIFManifest.confg do |config|
+# Example: use this configuration to disable thumbnails to show up by default on the manifest level, including those from a presenter's `#thumbnail`
+  IIIFManifest.config do |config|
     config.manifest_thumbnail = false
   end
 ```
